@@ -1,5 +1,7 @@
 const connection = require('../db/pool.js');
 const bcrypt = require('bcrypt');
+const passport = require('passport');
+
 
 async function signup(req, res) {
     const { nickname, email, password } = req.body;
@@ -17,5 +19,30 @@ async function signup(req, res) {
 })
 }
 
+async function login(req, res, next) {
+    passport.authenticate('local', (error, user, info) => {
+          if (error) return res.status(500).json(error)
+          if (!user) return res.status(401).json(info.message)
+          req.logIn(user, (err) => {
+            if (err) return next(err)
+            res.redirect('/')
+          })   
+      })(req, res, next)
+}
 
-module.exports = {signup};
+async function logout(req, res, next) {
+    req.logout(function(err) {
+        if (err) { return next(err); }
+        res.redirect('/');
+      });
+    }
+
+
+async function getCurrentUser(req,res) {
+    if (!req.isAuthenticated()) {
+        return res.redirect('/login');
+    }
+    res.render('mypage.ejs', { user: req.user });
+}
+
+module.exports = {signup, login, logout, getCurrentUser};

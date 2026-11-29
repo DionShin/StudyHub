@@ -32,8 +32,7 @@ app.set('view engine', 'ejs')
 
 //passport 라이브러리
 const session = require('express-session')
-const passport = require('passport')
-const LocalStrategy = require('passport-local')
+const passport = require('./src/config/passport');
 
 app.use(passport.initialize())
 app.use(session({
@@ -46,46 +45,8 @@ app.use(session({
 
 app.use(passport.session()) 
 
-passport.use(new LocalStrategy({ usernameField: 'email' },  (입력한아이디, 입력한비번, cb) => {
-  connection.query('SELECT * FROM users WHERE email = ?', [입력한아이디], async function(err, results, fields) {
-    if (err) {
-      console.error('쿼리 실행 실패: ' + err.stack);
-      return cb(err)
-    }
-    if (results.length === 0) {
-      return cb(null, false, { message: '이메일 또는 비밀번호가 일치하지 않습니다.' });
-    }
 
-    const user = results[0];
-    if (await bcrypt.compare(입력한비번, user.password_hash) === false) {
-      return cb(null, false, { message: '이메일 또는 비밀번호가 일치하지 않습니다.' });
-    }
-    return cb(null, { id: user.id, nickname: user.nickname, email: user.email });
-  })
-}))
-
-
-//로그인 성공 시 세션 생성후 유저에게 전달
-passport.serializeUser((user, done) => {
-  process.nextTick(() => {
-    done(null, { id: user.id })
-  })
-})
-
-//유저가 서버에 요청할때마다 쿠키 까보고 로그인 여부 판단
-passport.deserializeUser((user, done) => {
-  connection.query('SELECT id, nickname, email FROM users WHERE id = ?', [user.id], function(err, results, fields) {
-    if (err) {
-      console.error('쿼리 실행 실패: ' + err.stack);
-      return done(err)
-    }
-  process.nextTick(() => {
-    return done(null, results[0] || false)
-  })
-})
-})
-
-
+app.use('/api', require('./src/routes/auth.routes.js'));
 
 //api
 app.listen(8080, () => {
@@ -93,7 +54,7 @@ app.listen(8080, () => {
 })
 
 app.get('/', (요청, 응답) => {
-  응답.sendFile(__dirname + '/index.html')
+  응답.render('main.ejs')
 })
 
 app.get('/news', (요청, 응답) => {
@@ -237,8 +198,6 @@ app.get('/join', (요청, 응답) => {
   응답.render('join.ejs')
 })
 
-app.use('/api', require('./src/routes/auth.routes.js'));
-
 // app.post('/join', async (요청, 응답) => {
 //   const { nickname, email, password } = 요청.body;
 //   let hash = await bcrypt.hash(password, 10);
@@ -259,17 +218,17 @@ app.get('/login', (요청, 응답) => {
   응답.render('login.ejs')
 })
 
-app.post('/login', (요청, 응답, next) => {
-  // 요청.body가 db에 있는거랑 일치하는지 확인하고 세션 생성
-  passport.authenticate('local', (error, user, info) => {
-      if (error) return 응답.status(500).json(error)
-      if (!user) return 응답.status(401).json(info.message)
-      요청.logIn(user, (err) => {
-        if (err) return next(err)
-        응답.redirect('/')
-      })
-  })(요청, 응답, next)
-})
+// app.post('/login', (요청, 응답, next) => {
+//   // 요청.body가 db에 있는거랑 일치하는지 확인하고 세션 생성
+//   passport.authenticate('local', (error, user, info) => {
+//       if (error) return 응답.status(500).json(error)
+//       if (!user) return 응답.status(401).json(info.message)
+//       요청.logIn(user, (err) => {
+//         if (err) return next(err)
+//         응답.redirect('/')
+//       })
+//   })(요청, 응답, next)
+// })
 
 app.get('/mypage', (요청, 응답) => {
   if (!요청.isAuthenticated()) {
