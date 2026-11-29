@@ -9,14 +9,7 @@ require('dotenv').config();
 const bcrypt = require('bcrypt')
 
 // MySQL 연결 설정
-const mysql = require('mysql2');
-
-const connection = mysql.createConnection({
-host : process.env.DB_HOST,
-user : process.env.DB_USER,
-password : process.env.DB_PASSWORD,
-database : process.env.DB_NAME
-});
+const connection = require('./src/db/pool.js');
 
 connection.connect(function(err) {
   if (err) {
@@ -93,6 +86,8 @@ passport.deserializeUser((user, done) => {
 })
 
 
+
+//api
 app.listen(8080, () => {
     console.log('http://localhost:8080 에서 서버 실행중')
 })
@@ -242,21 +237,23 @@ app.get('/join', (요청, 응답) => {
   응답.render('join.ejs')
 })
 
-app.post('/join', async (요청, 응답) => {
-  const { nickname, email, password } = 요청.body;
-  let hash = await bcrypt.hash(password, 10);
-  connection.query('INSERT INTO users (nickname, email, password_hash) VALUES (?, ?, ?)',
-    [nickname, email, hash], function(err, results, fields) {
-    if (err) {
-      console.error('데이터 삽입 실패: ' + err.stack);
-      응답.status(500).send('데이터 삽입 실패');
-      return;
-    }
-    else {
-      응답.redirect('/');
-    }
-})
-})
+app.use('/api', require('./src/routes/auth.routes.js'));
+
+// app.post('/join', async (요청, 응답) => {
+//   const { nickname, email, password } = 요청.body;
+//   let hash = await bcrypt.hash(password, 10);
+//   connection.query('INSERT INTO users (nickname, email, password_hash) VALUES (?, ?, ?)',
+//     [nickname, email, hash], function(err, results, fields) {
+//     if (err) {
+//       console.error('데이터 삽입 실패: ' + err.stack);
+//       응답.status(500).send('데이터 삽입 실패');
+//       return;
+//     }
+//     else {
+//       응답.redirect('/');
+//     }
+// })
+// })
 
 app.get('/login', (요청, 응답) => {
   응답.render('login.ejs')
