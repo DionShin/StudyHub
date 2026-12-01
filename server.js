@@ -54,7 +54,7 @@ app.listen(8080, () => {
 })
 
 app.get('/', (요청, 응답) => {
-  응답.render('main.ejs')
+  응답.render('main.ejs', { user: 요청.user || null })
 })
 
 app.get('/news', (요청, 응답) => {

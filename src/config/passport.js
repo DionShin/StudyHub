@@ -16,7 +16,13 @@ passport.use(new LocalStrategy({ usernameField: 'email' },  (입력한아이디,
     }
 
     const user = results[0];
-    if (await bcrypt.compare(입력한비번, user.password_hash) === false) {
+    let isMatch;
+    try {
+      isMatch = await bcrypt.compare(입력한비번, user.password_hash);
+    } catch (error) {
+      return cb(error);
+    }
+    if (!isMatch) {
       return cb(null, false, { message: '이메일 또는 비밀번호가 일치하지 않습니다.' });
     }
     return cb(null, { id: user.id, nickname: user.nickname, email: user.email });

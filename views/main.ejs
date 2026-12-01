@@ -10,9 +10,15 @@
     <div class="nav">
         <a class="logo" href="/">StudyHub</a>
         <a href="/list/1">다음</a>
-        <a href="/join">회원가입</a>
-        <a href="/login">로그인</a>
-        <a href="/mypage">마이페이지</a>
+        <% if (user) { %>
+          <a href="/api/users/me">마이페이지</a>
+          <form action="/api/auth/logout" method="POST" style="display: inline;">
+            <button type="submit">로그아웃</button>
+          </form>
+        <% } else { %>
+          <a href="/join">회원가입</a>
+          <a href="/login">로그인</a>
+        <% } %>
     </div> 
 
     <div>
@@ -35,8 +41,5 @@
         })
     </script>
 
-    <script>
-        //만약 로그인했을 경우 회원가입과 로그인 버튼을 숨기고, 마이 페이지 버튼을 띄워줌
-        
-    </script>
+</body>
 </html> 
