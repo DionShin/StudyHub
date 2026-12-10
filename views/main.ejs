@@ -9,7 +9,8 @@
 <body>
     <div class="nav">
         <a class="logo" href="/">StudyHub</a>
-        <a href="/list/1">다음</a>
+        <a href="/list/1">목록 보기</a>
+        <a href="/add">글쓰기 화면</a>
         <% if (user) { %>
           <a href="/api/users/me">마이페이지</a>
           <form action="/api/auth/logout" method="POST" style="display: inline;">
@@ -20,6 +21,11 @@
           <a href="/login">로그인</a>
         <% } %>
     </div> 
+
+    <form action="/search" method="GET">
+        <input class="search" name="val" placeholder="검색할 닉네임을 입력하세요" aria-label="닉네임 검색" required>
+        <button class="search-send" type="submit">검색</button>
+    </form>
 
     <div>
         <input type="text" id="inputField" placeholder="데이터를 입력하세요">
